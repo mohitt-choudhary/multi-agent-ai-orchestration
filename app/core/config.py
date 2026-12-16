@@ -77,6 +77,8 @@ class Settings(BaseSettings):
                 has_ssl = any(k == "ssl" for k, _ in params)
                 new_params = []
                 for k, v in params:
+                    if k == "channel_binding":
+                        continue
                     if k == "sslmode":
                         if not has_ssl and v in ("require", "verify-ca", "verify-full"):
                             new_params.append(("ssl", "require"))

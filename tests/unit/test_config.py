@@ -45,8 +45,8 @@ def test_database_url_normalization():
     """Verify Render/Neon postgres:// and postgresql:// URLs normalize to asyncpg/psycopg."""
     cfg = Settings(
         _env_file=None,
-        database_url="postgres://user:pass@ep-cool-pooler.us-east-2.aws.neon.tech:5432/db?sslmode=require&application_name=app",
-        sync_database_url="postgresql://user:pass@ep-cool.us-east-2.aws.neon.tech:5432/db?sslmode=require",
+        database_url="postgres://user:pass@ep-cool-pooler.us-east-2.aws.neon.tech:5432/db?sslmode=require&channel_binding=require&application_name=app",
+        sync_database_url="postgresql://user:pass@ep-cool.us-east-2.aws.neon.tech:5432/db?sslmode=require&channel_binding=require",
     )
     assert (
         cfg.database_url
@@ -54,7 +54,7 @@ def test_database_url_normalization():
     )
     assert (
         cfg.sync_database_url
-        == "postgresql+psycopg://user:pass@ep-cool.us-east-2.aws.neon.tech:5432/db?sslmode=require"
+        == "postgresql+psycopg://user:pass@ep-cool.us-east-2.aws.neon.tech:5432/db?sslmode=require&channel_binding=require"
     )
 
     # Explicit drivers, existing ssl=require, and SQLite URLs remain unchanged
