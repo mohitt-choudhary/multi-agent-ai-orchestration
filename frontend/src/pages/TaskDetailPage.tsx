@@ -143,7 +143,15 @@ export function TaskDetailPage({ taskId, apiKey, onBack }: TaskDetailPageProps) 
                   Provider: {task.selected_provider} · Revisions: {task.revision_count}
                 </p>
               </div>
-              <StatusBadge status={task.status} />
+              <div className="flex items-center gap-2.5">
+                {(task.status === 'PENDING' || task.status === 'RUNNING') && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-800/70 bg-blue-950/40 px-2.5 py-0.5 text-xs text-blue-300">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Updating live...
+                  </span>
+                )}
+                <StatusBadge status={task.status} />
+              </div>
             </div>
 
             {task.error_message && (
