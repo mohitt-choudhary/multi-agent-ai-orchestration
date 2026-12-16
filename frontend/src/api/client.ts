@@ -22,6 +22,12 @@ export class ApiError extends Error {
   }
 }
 
+let reachabilityListener: ((connected: boolean) => void) | null = null;
+
+export function setReachabilityListener(listener: ((connected: boolean) => void) | null) {
+  reachabilityListener = listener;
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -35,10 +41,23 @@ async function request<T>(
     headers.set('X-API-Key', apiKey);
   }
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (err) {
+    reachabilityListener?.(false);
+    throw err;
+  }
+
+  if (res.status >= 500) {
+    reachabilityListener?.(false);
+  } else {
+    // 2xx, 401, 403, 404, 422, 429 all confirm the backend is reachable.
+    reachabilityListener?.(true);
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiClient } from './api/client';
+import { apiClient, setReachabilityListener } from './api/client';
 import { Sidebar, type NavPage } from './components/Sidebar';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
@@ -16,6 +16,9 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
+    setReachabilityListener((connected) => {
+      if (!cancelled) setApiConnected(connected);
+    });
     const checkHealth = () => {
       apiClient
         .getHealth()
@@ -31,6 +34,7 @@ export function App() {
     const interval = setInterval(checkHealth, 30000);
     return () => {
       cancelled = true;
+      setReachabilityListener(null);
       clearInterval(interval);
     };
   }, [apiKey]);
