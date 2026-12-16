@@ -48,8 +48,8 @@ async def _run_workflow_background(
                 max_revisions=max_revisions,
             )
             await bg_session.commit()
-    except Exception as exc:
-        logger.exception("Background workflow failed (task_id=%s): %s", task_id, exc)
+    except Exception:
+        logger.exception("Background workflow failed (task_id=%s)", task_id)
 
 
 @router.post(

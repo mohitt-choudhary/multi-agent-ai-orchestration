@@ -148,7 +148,7 @@ class ResearchTaskRepository:
         report.status = status
         await self.session.flush()
         await self.session.refresh(report)
-        return report, total
+        return report
 
 
 class ResearchReportRepository:

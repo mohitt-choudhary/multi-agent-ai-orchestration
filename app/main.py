@@ -10,8 +10,6 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.deps import require_api_key
-from app.core.rate_limit import limiter
-
 from app.api.routes.decisions import router as decisions_router
 from app.api.routes.health import router as health_router
 from app.api.routes.reports import router as reports_router
@@ -19,6 +17,7 @@ from app.api.routes.tasks import router as tasks_router
 from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.core.logging import configure_logging
+from app.core.rate_limit import limiter
 from app.db.session import dispose_engine, get_session_factory
 from app.orchestration.checkpointer import get_postgres_checkpointer
 from app.orchestration.recovery import recover_interrupted_workflows

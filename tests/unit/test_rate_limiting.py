@@ -71,7 +71,7 @@ async def test_rate_limit_enforced_and_health_unaffected():
                 assert r1.status_code == 202
                 assert r2.status_code == 202
                 assert r3.status_code == 429
-                assert "retry-after" in {k.lower() for k in r3.headers.keys()}
+                assert "retry-after" in {k.lower() for k in r3.headers}
 
                 # /health remains unrestricted
                 health = await client1.get("/health")
