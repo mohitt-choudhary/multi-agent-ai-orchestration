@@ -30,44 +30,62 @@ export function AgentPipeline({
   const isFailed = status === 'FAILED' || status === 'REJECTED';
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {STAGES.map((stage, idx) => {
-        const done = idx < completedCount;
-        const active = !isFailed && status === 'RUNNING' && idx === completedCount;
-        const failedHere = isFailed && idx === completedCount;
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span className="font-medium uppercase tracking-wider text-slate-300">
+          Agent Execution Pipeline
+        </span>
+        <span>
+          Stage: <span className="font-mono text-slate-200">{workflowStatus || status}</span>
+        </span>
+      </div>
 
-        return (
-          <div
-            key={stage.key}
-            className={`rounded-xl border p-4 transition-colors ${
-              done
-                ? 'border-emerald-800/70 bg-emerald-950/20'
-                : active
-                  ? 'border-blue-700 bg-blue-950/30'
-                  : failedHere
-                    ? 'border-red-800 bg-red-950/30'
-                    : 'border-slate-800 bg-slate-900/60'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                Step {idx + 1}
-              </span>
-              {done ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              ) : active ? (
-                <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
-              ) : failedHere ? (
-                <XCircle className="h-4 w-4 text-red-400" />
-              ) : (
-                <Circle className="h-4 w-4 text-slate-600" />
-              )}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {STAGES.map((stage, idx) => {
+          const done = idx < completedCount;
+          const active = !isFailed && status === 'RUNNING' && idx === completedCount;
+          const failedHere = isFailed && idx === completedCount;
+          const stateLabel = done
+            ? 'Completed'
+            : active
+              ? 'Running'
+              : failedHere
+                ? 'Failed'
+                : 'Pending';
+
+          return (
+            <div
+              key={stage.key}
+              className={`rounded-xl border p-4 transition-colors ${
+                done
+                  ? 'border-emerald-800/70 bg-emerald-950/20'
+                  : active
+                    ? 'animate-pulse border-blue-600 bg-blue-950/30'
+                    : failedHere
+                      ? 'border-red-800 bg-red-950/30'
+                      : 'border-slate-800 bg-slate-900/60'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Step {idx + 1} · {stateLabel}
+                </span>
+                {done ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                ) : active ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                ) : failedHere ? (
+                  <XCircle className="h-4 w-4 text-red-400" />
+                ) : (
+                  <Circle className="h-4 w-4 text-slate-600" />
+                )}
+              </div>
+              <p className="mt-2 text-sm font-semibold text-slate-100">{stage.label}</p>
+              <p className="mt-0.5 text-xs text-slate-400">{stage.desc}</p>
             </div>
-            <p className="mt-2 text-sm font-semibold text-slate-100">{stage.label}</p>
-            <p className="mt-0.5 text-xs text-slate-400">{stage.desc}</p>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
