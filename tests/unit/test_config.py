@@ -39,3 +39,23 @@ def test_settings_invalid_max_revisions(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("MAX_REVISIONS", "0")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_database_url_normalization():
+    """Verify Render-style postgres:// and postgresql:// URLs normalize to asyncpg/psycopg."""
+    cfg = Settings(
+        _env_file=None,
+        database_url="postgres://user:pass@host:5432/db?sslmode=require",
+        sync_database_url="postgresql://user:pass@host:5432/db?sslmode=require",
+    )
+    assert cfg.database_url == "postgresql+asyncpg://user:pass@host:5432/db?sslmode=require"
+    assert cfg.sync_database_url == "postgresql+psycopg://user:pass@host:5432/db?sslmode=require"
+
+    # Explicit drivers and SQLite URLs remain unchanged
+    cfg2 = Settings(
+        _env_file=None,
+        database_url="postgresql+asyncpg://u:p@h:5432/d",
+        sync_database_url="sqlite:///./test.db",
+    )
+    assert cfg2.database_url == "postgresql+asyncpg://u:p@h:5432/d"
+    assert cfg2.sync_database_url == "sqlite:///./test.db"

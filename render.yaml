@@ -14,7 +14,9 @@ services:
       - key: LOG_FORMAT
         value: json
       - key: LLM_PROVIDER
-        value: openai
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
       - key: DATABASE_URL
         fromDatabase:
           name: multi-agent-db
