@@ -1,6 +1,14 @@
 # Multi-Agent AI Orchestration System
 
-A production-oriented, full-stack **Multi-Agent AI Research Automation System** built with **LangGraph**, **FastAPI**, **React (TypeScript + Vite)**, **Google Gemini / OpenAI**, **Tavily Search**, and **PostgreSQL**.
+> Production-oriented multi-agent research automation platform with LangGraph, FastAPI, React, Gemini/OpenAI, Tavily Search, and PostgreSQL checkpointing.
+
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 - **Live Frontend (Vercel)**: https://multi-agent-ai-orchestration.vercel.app
 - **Live Backend API (Render)**: https://multi-agent-ai-orchestration.onrender.com
