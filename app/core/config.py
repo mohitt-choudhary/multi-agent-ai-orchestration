@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -65,9 +66,23 @@ class Settings(BaseSettings):
     @classmethod
     def _normalize_async_database_url(cls, value: str) -> str:
         if value.startswith("postgres://"):
-            return "postgresql+asyncpg://" + value[len("postgres://") :]
-        if value.startswith("postgresql://"):
-            return "postgresql+asyncpg://" + value[len("postgresql://") :]
+            value = "postgresql+asyncpg://" + value[len("postgres://") :]
+        elif value.startswith("postgresql://"):
+            value = "postgresql+asyncpg://" + value[len("postgresql://") :]
+
+        if value.startswith("postgresql+asyncpg://"):
+            parts = urlsplit(value)
+            if parts.query:
+                params = parse_qsl(parts.query, keep_blank_values=True)
+                has_ssl = any(k == "ssl" for k, _ in params)
+                new_params = []
+                for k, v in params:
+                    if k == "sslmode":
+                        if not has_ssl and v in ("require", "verify-ca", "verify-full"):
+                            new_params.append(("ssl", "require"))
+                    else:
+                        new_params.append((k, v))
+                value = urlunsplit(parts._replace(query=urlencode(new_params)))
         return value
 
     @field_validator("sync_database_url", mode="after")

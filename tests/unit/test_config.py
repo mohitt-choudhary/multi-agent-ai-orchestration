@@ -42,20 +42,26 @@ def test_settings_invalid_max_revisions(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_database_url_normalization():
-    """Verify Render-style postgres:// and postgresql:// URLs normalize to asyncpg/psycopg."""
+    """Verify Render/Neon postgres:// and postgresql:// URLs normalize to asyncpg/psycopg."""
     cfg = Settings(
         _env_file=None,
-        database_url="postgres://user:pass@host:5432/db?sslmode=require",
-        sync_database_url="postgresql://user:pass@host:5432/db?sslmode=require",
+        database_url="postgres://user:pass@ep-cool-pooler.us-east-2.aws.neon.tech:5432/db?sslmode=require&application_name=app",
+        sync_database_url="postgresql://user:pass@ep-cool.us-east-2.aws.neon.tech:5432/db?sslmode=require",
     )
-    assert cfg.database_url == "postgresql+asyncpg://user:pass@host:5432/db?sslmode=require"
-    assert cfg.sync_database_url == "postgresql+psycopg://user:pass@host:5432/db?sslmode=require"
+    assert (
+        cfg.database_url
+        == "postgresql+asyncpg://user:pass@ep-cool-pooler.us-east-2.aws.neon.tech:5432/db?ssl=require&application_name=app"
+    )
+    assert (
+        cfg.sync_database_url
+        == "postgresql+psycopg://user:pass@ep-cool.us-east-2.aws.neon.tech:5432/db?sslmode=require"
+    )
 
-    # Explicit drivers and SQLite URLs remain unchanged
+    # Explicit drivers, existing ssl=require, and SQLite URLs remain unchanged
     cfg2 = Settings(
         _env_file=None,
-        database_url="postgresql+asyncpg://u:p@h:5432/d",
+        database_url="postgresql+asyncpg://u:p@h:5432/d?ssl=require",
         sync_database_url="sqlite:///./test.db",
     )
-    assert cfg2.database_url == "postgresql+asyncpg://u:p@h:5432/d"
+    assert cfg2.database_url == "postgresql+asyncpg://u:p@h:5432/d?ssl=require"
     assert cfg2.sync_database_url == "sqlite:///./test.db"
