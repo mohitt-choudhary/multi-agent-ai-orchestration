@@ -42,4 +42,3 @@ databases:
   - name: multi-agent-db
     plan: starter
     databaseName: multi_agent_db
-    user: postgres
